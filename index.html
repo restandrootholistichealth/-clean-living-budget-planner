@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clean Living Budget Planner — Rest & Root Holistic Health</title>
+<link rel="stylesheet" href="https://unpkg.com/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --cream: #FAF6F0; --sage: #7A9E7E; --deep-sage: #4A6E4E;
+  --terracotta: #C4714A; --warm-brown: #5C3D2E; --blush: #C9A882;
+  --light-sage: #EEF4EE; --dark: #1E140E; --red: #B03A2E;
+  --yellow: #D4890A; --white: #FFFFFF;
+}
+body { background: var(--cream); color: var(--dark); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 15px; line-height: 1.6; }
+.header { background: var(--warm-brown); padding: 20px 24px; text-align: center; }
+.header h1 { font-size: 22px; color: var(--cream); font-weight: 600; margin-bottom: 4px; }
+.header p { color: var(--blush); font-size: 12px; letter-spacing: 2px; text-transform: uppercase; }
+.main { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+.planner-tabs { display: flex; gap: 0; margin-bottom: 1.5rem; border: 1px solid #d0c8be; border-radius: 8px; overflow: hidden; }
+.planner-tab { flex: 1; padding: 10px 8px; font-size: 12px; font-weight: 500; border: none; background: white; color: #8a7a6a; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+.planner-tab.active { background: var(--light-sage); color: var(--warm-brown); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.input-row { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; }
+.input-row label { font-size: 13px; color: #6a5a4a; min-width: 140px; }
+.input-row input[type=range] { flex: 1; accent-color: var(--sage); }
+.input-row select { flex: 1; padding: 8px 10px; border: 1px solid #d0c8be; border-radius: 6px; font-family: inherit; font-size: 13px; background: white; color: var(--dark); }
+.val { font-size: 14px; font-weight: 600; color: var(--warm-brown); min-width: 70px; text-align: right; }
+.metric-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 1.5rem 0; }
+.metric { background: white; border: 1px solid #e8e0d8; border-radius: 8px; padding: 14px; }
+.metric-label { font-size: 11px; color: #8a7a6a; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px; }
+.metric-value { font-size: 22px; font-weight: 600; color: var(--warm-brown); }
+.metric-value.green { color: var(--deep-sage); }
+.metric-value.amber { color: var(--yellow); }
+.section-title { font-size: 11px; font-weight: 600; color: #8a7a6a; margin: 1.5rem 0 0.75rem; letter-spacing: 2px; text-transform: uppercase; }
+.swap-list { display: flex; flex-direction: column; gap: 8px; margin-top: 0.5rem; }
+.swap-item { background: white; border: 1px solid #e8e0d8; border-radius: 8px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+.swap-item.priority-high { border-left: 3px solid var(--red); border-radius: 0 8px 8px 0; }
+.swap-item.priority-med { border-left: 3px solid var(--yellow); border-radius: 0 8px 8px 0; }
+.swap-item.priority-low { border-left: 3px solid var(--sage); border-radius: 0 8px 8px 0; }
+.swap-item.locked { opacity: 0.35; }
+.swap-rank { width: 28px; height: 28px; border-radius: 50%; background: var(--light-sage); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--warm-brown); flex-shrink: 0; }
+.swap-info { flex: 1; }
+.swap-name { font-size: 14px; font-weight: 600; color: var(--warm-brown); margin-bottom: 2px; }
+.swap-why { font-size: 12px; color: #6a5a4a; }
+.swap-brand { font-size: 11px; color: #8a7a6a; margin-top: 2px; font-style: italic; }
+.swap-cost { font-size: 13px; font-weight: 600; color: var(--warm-brown); white-space: nowrap; }
+.swap-impact { font-size: 11px; padding: 2px 8px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; margin-top: 4px; }
+.impact-high { background: #FADBD8; color: var(--red); }
+.impact-med { background: #FEF3DC; color: var(--yellow); }
+.impact-low { background: var(--light-sage); color: var(--deep-sage); }
+.progress-bar { height: 6px; background: var(--light-sage); border-radius: 3px; margin-top: 8px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 3px; background: var(--sage); transition: width 0.3s; }
+.timeline { display: flex; flex-direction: column; gap: 12px; margin-top: 0.5rem; }
+.month-row { background: white; border: 1px solid #e8e0d8; border-radius: 8px; padding: 14px 16px; }
+.month-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.month-label { font-size: 14px; font-weight: 600; color: var(--warm-brown); }
+.month-budget { font-size: 12px; color: #8a7a6a; }
+.month-swaps { display: flex; flex-wrap: wrap; gap: 6px; }
+.month-tag { font-size: 11px; padding: 3px 10px; border-radius: 20px; background: var(--light-sage); color: var(--deep-sage); border: 1px solid #c8ddc8; }
+.realloc-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.realloc-label { font-size: 13px; color: #6a5a4a; min-width: 170px; }
+.realloc-input { width: 90px; padding: 8px 10px; border: 1px solid #d0c8be; border-radius: 6px; font-family: inherit; font-size: 13px; }
+.realloc-arrow { font-size: 18px; color: #c0b0a0; }
+.realloc-result { font-size: 13px; font-weight: 600; color: var(--deep-sage); min-width: 100px; }
+footer { text-align: center; padding: 24px; background: var(--warm-brown); color: rgba(250,246,240,0.4); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+@media (max-width: 500px) {
+  .planner-tab { font-size: 10px; padding: 8px 4px; }
+  .input-row { flex-wrap: wrap; }
+  .input-row label { min-width: 100%; }
+  .realloc-label { min-width: 120px; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>Clean Living Budget Planner</h1>
+  <p>Rest & Root Holistic Health · Lindsay Greear CNatP</p>
+</div>
+<div class="main">
+  <div class="planner-tabs">
+    <button class="planner-tab active" onclick="switchTab('budget', this)">Budget calculator</button>
+    <button class="planner-tab" onclick="switchTab('priority', this)">Swap prioritizer</button>
+    <button class="planner-tab" onclick="switchTab('realloc', this)">Already spent</button>
+    <button class="planner-tab" onclick="switchTab('timeline', this)">My timeline</button>
+  </div>
+
+  <div class="tab-content active" id="tab-budget">
+    <div class="input-row">
+      <label>Monthly clean budget</label>
+      <input type="range" id="budget-slider" min="20" max="300" step="5" value="50" oninput="updateBudget()">
+      <span class="val" id="budget-val">$50/mo</span>
+    </div>
+    <div class="input-row">
+      <label>Household size</label>
+      <input type="range" id="size-slider" min="1" max="8" step="1" value="3" oninput="updateBudget()">
+      <span class="val" id="size-val">3 people</span>
+    </div>
+    <div class="input-row">
+      <label>Top priority</label>
+      <select id="priority-select" onchange="updateBudget()">
+        <option value="health">Health impact (most toxic first)</option>
+        <option value="cost">Cost (cheapest swaps first)</option>
+        <option value="skincare">Skincare & beauty first</option>
+        <option value="food">Food & grocery first</option>
+        <option value="cleaning">Cleaning products first</option>
+      </select>
+    </div>
+    <div class="metric-row" id="budget-metrics"></div>
+    <div class="section-title">Recommended allocation</div>
+    <div id="allocation-bars"></div>
+    <div class="section-title">Your top swaps this month</div>
+    <div class="swap-list" id="budget-swaps"></div>
+  </div>
+
+  <div class="tab-content" id="tab-priority">
+    <div class="input-row">
+      <label>Your budget</label>
+      <input type="range" id="priority-budget" min="20" max="300" step="5" value="50" oninput="updatePriority()">
+      <span class="val" id="priority-budget-val">$50/mo</span>
+    </div>
+    <div class="section-title">All swaps ranked by health impact per dollar</div>
+    <div class="swap-list" id="priority-list"></div>
+  </div>
+
+  <div class="tab-content" id="tab-realloc">
+    <p style="font-size:13px;color:#6a5a4a;margin-bottom:1.5rem;">Enter what you currently spend on conventional products. See how to reallocate the same money toward clean alternatives — without spending a single dollar more.</p>
+    <div class="realloc-row">
+      <span class="realloc-label">Skincare & beauty</span>
+      <input type="number" class="realloc-input" id="r-skincare" value="40" min="0" oninput="updateRealloc()">
+      <span class="realloc-arrow">→</span>
+      <span class="realloc-result" id="rr-skincare">$40 → clean</span>
+    </div>
+    <div class="realloc-row">
+      <span class="realloc-label">Cleaning products</span>
+      <input type="number" class="realloc-input" id="r-cleaning" value="30" min="0" oninput="updateRealloc()">
+      <span class="realloc-arrow">→</span>
+      <span class="realloc-result" id="rr-cleaning">$30 → clean</span>
+    </div>
+    <div class="realloc-row">
+      <span class="realloc-label">Food & grocery</span>
+      <input type="number" class="realloc-input" id="r-food" value="50" min="0" oninput="updateRealloc()">
+      <span class="realloc-arrow">→</span>
+      <span class="realloc-result" id="rr-food">$50 → clean</span>
+    </div>
+    <div class="realloc-row">
+      <span class="realloc-label">Supplements & vitamins</span>
+      <input type="number" class="realloc-input" id="r-supplements" value="25" min="0" oninput="updateRealloc()">
+      <span class="realloc-arrow">→</span>
+      <span class="realloc-result" id="rr-supplements">$25 → clean</span>
+    </div>
+    <div class="realloc-row">
+      <span class="realloc-label">Baby & kids products</span>
+      <input type="number" class="realloc-input" id="r-baby" value="20" min="0" oninput="updateRealloc()">
+      <span class="realloc-arrow">→</span>
+      <span class="realloc-result" id="rr-baby">$20 → clean</span>
+    </div>
+    <div class="metric-row" id="realloc-metrics"></div>
+    <div class="section-title">Your reallocation plan</div>
+    <div id="realloc-plan"></div>
+  </div>
+
+  <div class="tab-content" id="tab-timeline">
+    <div class="input-row">
+      <label>Monthly budget</label>
+      <input type="range" id="timeline-budget" min="20" max="300" step="5" value="50" oninput="updateTimeline()">
+      <span class="val" id="timeline-budget-val">$50/mo</span>
+    </div>
+    <div class="section-title">Your month-by-month transition plan</div>
+    <div class="timeline" id="timeline-list"></div>
+  </div>
+</div>
+
+<footer>Rest & Root Holistic Health LLC · Lindsay Greear — Certified Naturopath & HTMA Practitioner · restandrootholistic.com</footer>
+
+<script>
+const allSwaps = [
+  { name: "Fragrance-free moisturizer", category: "skincare", cost: 18, impact: "high", why: "Removes parabens + synthetic fragrance daily exposure", brand: "Primally Pure or Beautycounter" },
+  { name: "Natural deodorant", category: "skincare", cost: 14, impact: "high", why: "Eliminates aluminum chlorohydrate from daily use", brand: "Agent Nateur or Corpus" },
+  { name: "Fluoride-free toothpaste", category: "skincare", cost: 10, impact: "high", why: "Removes SLS + carrageenan from twice-daily use", brand: "David's Natural Toothpaste" },
+  { name: "Clean shampoo", category: "skincare", cost: 22, impact: "high", why: "Eliminates DMDM Hydantoin (formaldehyde releaser)", brand: "Innersense Organic Beauty" },
+  { name: "Mineral SPF sunscreen", category: "skincare", cost: 18, impact: "high", why: "Replaces oxybenzone that enters bloodstream in 20 min", brand: "Badger SPF 40" },
+  { name: "Clean body wash", category: "skincare", cost: 12, impact: "med", why: "Removes SLS + parabens from daily skin contact", brand: "Everyone Lotion or similar" },
+  { name: "All-purpose cleaner", category: "cleaning", cost: 20, impact: "high", why: "Eliminates QUATS linked to asthma + respiratory damage", brand: "Branch Basics concentrate" },
+  { name: "Laundry detergent", category: "cleaning", cost: 18, impact: "high", why: "Removes optical brighteners + synthetic fragrance", brand: "Molly's Suds or Branch Basics" },
+  { name: "Dish soap", category: "cleaning", cost: 10, impact: "med", why: "Removes synthetic fragrance from food contact surfaces", brand: "Branch Basics dish soap" },
+  { name: "Wool dryer balls", category: "cleaning", cost: 16, impact: "med", why: "Replaces dryer sheets that release carcinogens when heated", brand: "Friendsheep wool balls" },
+  { name: "Glass cleaner DIY", category: "cleaning", cost: 4, impact: "med", why: "White vinegar + water replaces ammonia-based cleaners", brand: "DIY — just vinegar + water" },
+  { name: "Organic milk & butter", category: "food", cost: 12, impact: "high", why: "Removes synthetic hormones + pesticide residues", brand: "Organic Valley or Kalona" },
+  { name: "Pasture-raised eggs", category: "food", cost: 8, impact: "high", why: "Better nutrient profile + no factory farm antibiotics", brand: "Vital Farms" },
+  { name: "Organic berries", category: "food", cost: 6, impact: "high", why: "Berries are #1 on EWG Dirty Dozen — highest pesticide load", brand: "Any certified organic" },
+  { name: "Clean cooking oil", category: "food", cost: 10, impact: "high", why: "Replaces inflammatory seed oils with avocado or olive oil", brand: "Chosen Foods avocado oil" },
+  { name: "Clean deli meat", category: "food", cost: 8, impact: "high", why: "Removes sodium nitrate — a known carcinogen", brand: "Applegate Naturals" },
+  { name: "Organic oats", category: "food", cost: 5, impact: "med", why: "Removes glyphosate contamination in conventional oats", brand: "Bob's Red Mill Organic" },
+  { name: "Prebiotic soda swap", category: "food", cost: 10, impact: "med", why: "Replaces artificial sweeteners + HFCS in conventional soda", brand: "Olipop or Poppi" },
+  { name: "Clean baby wash", category: "baby", cost: 14, impact: "high", why: "Removes SLS + synthetic fragrance from baby's daily bath", brand: "Babo Botanicals or Earth Mama" },
+  { name: "Clean baby lotion", category: "baby", cost: 12, impact: "high", why: "Removes parabens + fragrance from baby's sensitive skin", brand: "Earth Mama or Babo Botanicals" },
+  { name: "Quality multivitamin", category: "supplements", cost: 25, impact: "high", why: "Replaces synthetic dyes + fillers with bioavailable forms", brand: "Thorne or Pure Encapsulations" },
+  { name: "Clean magnesium", category: "supplements", cost: 20, impact: "high", why: "Replaces poorly absorbed forms with glycinate or malate", brand: "Pure Encapsulations Magnesium Glycinate" },
+];
+
+const categoryColors = { skincare: "#7A9E7E", cleaning: "#C4714A", food: "#5C3D2E", baby: "#C9A882", supplements: "#4A6E4E" };
+const catLabels = { skincare: "Skincare & beauty", cleaning: "Cleaning products", food: "Food & grocery", supplements: "Supplements", baby: "Baby & kids" };
+const cleanBrands = {
+  skincare: "Primally Pure, Beautycounter, Innersense",
+  cleaning: "Branch Basics, Molly's Suds, Force of Nature",
+  food: "Vital Farms, Organic Valley, Chosen Foods, Applegate",
+  supplements: "Pure Encapsulations, Thorne, Garden of Life",
+  baby: "Babo Botanicals, Earth Mama"
+};
+
+function getSwapsByPriority(priority, budget) {
+  let sorted = [...allSwaps];
+  if (priority === "health") sorted.sort((a, b) => (b.impact === "high" ? 1 : 0) - (a.impact === "high" ? 1 : 0) || a.cost - b.cost);
+  else if (priority === "cost") sorted.sort((a, b) => a.cost - b.cost);
+  else if (priority !== "health") sorted = sorted.filter(s => s.category === priority).concat(sorted.filter(s => s.category !== priority));
+  let remaining = budget;
+  return sorted.map(s => ({ ...s, affordable: remaining >= s.cost ? (remaining -= s.cost, true) : false }));
+}
+
+function renderSwapItem(swap, rank, showLock) {
+  const locked = showLock && !swap.affordable;
+  return `<div class="swap-item priority-${swap.impact === 'high' ? 'high' : swap.impact === 'med' ? 'med' : 'low'}${locked ? ' locked' : ''}">
+    <div class="swap-rank">${rank}</div>
+    <div class="swap-info">
+      <div class="swap-name">${swap.name}</div>
+      <div class="swap-why">${swap.why}</div>
+      <div class="swap-brand">${swap.brand}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;">
+      <span class="swap-cost">~$${swap.cost}/mo</span>
+      <span class="swap-impact impact-${swap.impact}">${swap.impact === 'high' ? 'High impact' : swap.impact === 'med' ? 'Med impact' : 'Low impact'}</span>
+    </div>
+  </div>`;
+}
+
+function updateBudget() {
+  const budget = parseInt(document.getElementById('budget-slider').value);
+  const size = parseInt(document.getElementById('size-slider').value);
+  const priority = document.getElementById('priority-select').value;
+  document.getElementById('budget-val').textContent = `$${budget}/mo`;
+  document.getElementById('size-val').textContent = `${size} ${size === 1 ? 'person' : 'people'}`;
+  const swaps = getSwapsByPriority(priority, budget);
+  const affordable = swaps.filter(s => s.affordable);
+  const monthsToFull = Math.ceil(allSwaps.length / Math.max(affordable.length, 1));
+  document.getElementById('budget-metrics').innerHTML = `
+    <div class="metric"><div class="metric-label">Swaps this month</div><div class="metric-value green">${affordable.length}</div></div>
+    <div class="metric"><div class="metric-label">Monthly spend</div><div class="metric-value">$${budget}</div></div>
+    <div class="metric"><div class="metric-label">Full transition</div><div class="metric-value amber">${monthsToFull} mo</div></div>
+    <div class="metric"><div class="metric-label">Annual total</div><div class="metric-value">$${budget * 12}</div></div>`;
+  let allocHtml = '';
+  ['skincare','cleaning','food','supplements','baby'].forEach(cat => {
+    const catSwaps = affordable.filter(s => s.category === cat);
+    const catTotal = catSwaps.reduce((a, s) => a + s.cost, 0);
+    if (catTotal > 0) {
+      const pct = Math.round((catTotal / budget) * 100);
+      allocHtml += `<div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:#6a5a4a;margin-bottom:4px;">
+          <span>${catLabels[cat]}</span><span>$${catTotal} (${pct}%)</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${categoryColors[cat]};"></div></div>
+      </div>`;
+    }
+  });
+  document.getElementById('allocation-bars').innerHTML = allocHtml || '<p style="font-size:13px;color:#8a7a6a;">Adjust your budget to see allocation</p>';
+  const topSwaps = swaps.filter(s => s.affordable).slice(0, 6);
+  document.getElementById('budget-swaps').innerHTML = topSwaps.length ? topSwaps.map((s, i) => renderSwapItem(s, i + 1, true)).join('') : '<p style="font-size:13px;color:#8a7a6a;text-align:center;padding:1rem;">Increase your budget to unlock swaps</p>';
+}
+
+function updatePriority() {
+  const budget = parseInt(document.getElementById('priority-budget').value);
+  document.getElementById('priority-budget-val').textContent = `$${budget}/mo`;
+  const swaps = getSwapsByPriority('health', budget);
+  document.getElementById('priority-list').innerHTML = swaps.map((s, i) => renderSwapItem(s, i + 1, true)).join('');
+}
+
+function updateRealloc() {
+  const cats = ['skincare','cleaning','food','supplements','baby'];
+  let total = 0;
+  cats.forEach(cat => {
+    const val = parseFloat(document.getElementById(`r-${cat}`).value) || 0;
+    total += val;
+    document.getElementById(`rr-${cat}`).textContent = `$${val.toFixed(0)} → clean`;
+  });
+  document.getElementById('realloc-metrics').innerHTML = `
+    <div class="metric"><div class="metric-label">Currently spending</div><div class="metric-value">$${Math.round(total)}/mo</div></div>
+    <div class="metric"><div class="metric-label">Same budget clean</div><div class="metric-value green">$${Math.round(total)}/mo</div></div>
+    <div class="metric"><div class="metric-label">Extra cost to go clean</div><div class="metric-value green">$0</div></div>`;
+  let planHtml = '<div class="swap-list">';
+  cats.forEach(cat => {
+    const val = parseFloat(document.getElementById(`r-${cat}`).value) || 0;
+    if (val > 0) planHtml += `<div class="swap-item priority-med">
+      <div class="swap-info">
+        <div class="swap-name">${catLabels[cat]}</div>
+        <div class="swap-why">Redirect $${val.toFixed(0)}/mo to: ${cleanBrands[cat]}</div>
+      </div>
+      <span class="swap-cost">$${val.toFixed(0)}/mo</span>
+    </div>`;
+  });
+  planHtml += '</div>';
+  document.getElementById('realloc-plan').innerHTML = planHtml;
+}
+
+function updateTimeline() {
+  const budget = parseInt(document.getElementById('timeline-budget').value);
+  document.getElementById('timeline-budget-val').textContent = `$${budget}/mo`;
+  const swaps = getSwapsByPriority('health', 9999);
+  const months = [];
+  let remaining = [...swaps];
+  const total = swaps.length;
+  let done = 0;
+  for (let m = 1; m <= 6 && remaining.length > 0; m++) {
+    let monthBudget = budget;
+    const monthSwaps = [];
+    remaining = remaining.filter(s => {
+      if (monthBudget >= s.cost) { monthBudget -= s.cost; monthSwaps.push(s); return false; }
+      return true;
+    });
+    done += monthSwaps.length;
+    months.push({ month: m, swaps: monthSwaps, spent: budget - monthBudget, pct: Math.round((done / total) * 100) });
+  }
+  document.getElementById('timeline-list').innerHTML = months.map(m => `<div class="month-row">
+    <div class="month-header">
+      <span class="month-label">Month ${m.month}</span>
+      <span class="month-budget">$${m.spent} spent · ${m.pct}% complete</span>
+    </div>
+    <div class="month-swaps">${m.swaps.map(s => `<span class="month-tag">${s.name}</span>`).join('')}</div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${m.pct}%"></div></div>
+  </div>`).join('');
+}
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.planner-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  btn.classList.add('active');
+  if (tab === 'priority') updatePriority();
+  if (tab === 'realloc') updateRealloc();
+  if (tab === 'timeline') updateTimeline();
+}
+
+updateBudget();
+</script>
+</body>
+</html>
